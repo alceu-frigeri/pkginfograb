@@ -5,7 +5,7 @@
 % !TEX program = pdflatex
 % !PDFTeXify ext =  --enable-etex  --restrict-write18
 % !PDFLaTeX ext  =  --enable-etex  --restrict-write18
-% !BIB program = none
+% !BIB program = biber
 %%%==============================================================================
 %% Copyright 2025-present by Alceu Frigeri
 %%
@@ -20,7 +20,7 @@
 %%
 %% The Current Maintainer of this work is Alceu Frigeri
 %%
-%% This is version {1.2a} {2026/01/03}
+%% This is version {1.3} {2026/12/06}
 %%
 %% The list of files that compose this work can be found in the README.md file at
 %% https://ctan.org/pkg/pkginfograb
@@ -39,14 +39,14 @@
 \RequirePackage{pkginfograb}
 
 %% if needed
-%\RequirePackage[backend=biber]{biblatex}
-%\addbibresource{pkginfograb.bib}
+\RequirePackage[backend=biber]{biblatex}
+\addbibresource{pkginfograb.bib}
 
 \RequirePackage[hidelinks,hypertexnames=false]{hyperref}
 
 \begin{document}
 \tstitle{
-  author={Alceu Frigeri\footnote{\tsverb{https://github.com/alceu-frigeri/pkginfograb}}},
+  author={Alceu Frigeri\footnote{\tsfmt{\url{https://github.com/alceu-frigeri/pkginfograb}}}},
   date={\tsdate},
   title={The pkginfograb Package\break Version \PkgInfo{pkginfograb}{version}}
   }
@@ -54,11 +54,13 @@
 
 \begin{typesetabstract}
 
-This package is aimed at package writers and offers a way to collect/document \LaTeX\ package's info (name, version, description, etc.) in a systematic way, including a mechanism to check package's version. Just a few functions are defined, to document/set package's info, retrieve them and to verify package's version (if it is newer than a given reference).
+This package is aimed at package writers and offers a way to collect/document \LaTeX{} package's info (name, version, description, etc.) in a systematic way, including a mechanism to check package's version. Just a few functions are defined, to document/set package's info, retrieve them and to verify package's version (if it is newer than a given reference).
+
+All \citeaspkg{expl3} commands have a \LaTeX{} alias. For simplicity, they are listed together, to avoid text duplication and inconsistencies. 
 
 \end{typesetabstract}
 
-%\tableofcontents
+\tableofcontents
 
 \newcodekey{pkginfograb}{codeprefix={},resultprefix={},letter={@,_},
   keywd=[2]{
@@ -71,18 +73,38 @@ This package is aimed at package writers and offers a way to collect/document \L
   }
 
 
+\section{Introduction}
+The main purpose of this is to offer a way to systematically collect information about a package, to be used, for instance, when documenting it, which might help assuring consistency, for example, (sub-)package version, release date, etc. No pre-defined structure is enforced, though, some commands expect a given list of fields, like \tsobj[marg]{name,date,version,description}. But the user is free to add other fields that can be used later or.
 
-\section{Expl3 Commands}\label{expl3-cmds}
+\newpage
+\section{Aliases}
 
 
-\begin{codedescribe}{\pkginfograb_set:nn}
+\begin{codedescribe}{\pkginfograb_set_aliases:,\PkgInfoSetAliases}
+\begin{codesyntax}%
+\tsmacro{\pkginfograb_set_aliases:}{}
+\tsmacro{\PkgInfoSetAliases}{}
+\end{codesyntax}
+This will set \LaTeXe\  aliases for the public \citeaspkg{expl3} commands in this package.
+\end{codedescribe}
+
+
+
+
+\section{Setting Package Information}\label{expl3-cmds}
+
+\begin{codedescribe}{\pkginfograb_set:nn,\PkgInfoSet}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_set:nn}{pack-name,keyval-list}
+\tsmacro{\PkgInfoSet}{pack-name,keyval-list}
 \end{codesyntax}
-This will create a property list associated with \tsobj[marg]{pack-name}. \tsobj[marg]{keyval-list} might contain any set of keys, though, the functions below expect at least \tsobj[meta,sep=or]{version,date} (for version checking) and \tsobj[meta]{name,date,version,description} (for \tsobj{\pkginfograb_description:n}).
+This will create a property list associated with \tsobj[marg]{pack-name}. \tsobj[marg]{keyval-list} might contain any set of keys, though, some of the following functions expect at least \tsobj[meta,sep=or]{version,date} (for version checking) or \tsobj[meta]{name,date,version,description} (for \tsobj{\pkginfograb_description:n}), and so on.
 \end{codedescribe}
 \begin{tsremark}
   An error will be raised if calling it twice for the same \tsobj[marg]{pack-name}.
+\end{tsremark}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoset} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
 \end{tsremark}
 
  For Example:
@@ -92,13 +114,14 @@ This will create a property list associated with \tsobj[marg]{pack-name}. \tsobj
     name         = {pkginfograb} ,
     prefix       = {pkginfograb} ,
     date         = {2026/01/03},
-    version      = {1.2a} ,
+    version      = {1.0a} ,
     description  = {Collecting~ package's~ info~ in~ a~ regular~ way}
   }
 \end{codestore}
 
 \tscode*[pkginfograb]{demoA}
 
+\section{Provide Commands}
 
 \begin{codedescribe}[code,update=2026/01/03]{\pkginfograbProvidesExplPackage,\pkginfograbProvidesExplClass,\pkginfograbProvidesExplFile}
 \begin{codesyntax}%
@@ -106,8 +129,8 @@ This will create a property list associated with \tsobj[marg]{pack-name}. \tsobj
 \tsmacro{\pkginfograbProvidesExplClass}{pack-name,keyval-list}
 \tsmacro{\pkginfograbProvidesExplFile}{pack-name,keyval-list}
 \end{codesyntax}
-Same as \tsobj{\pkginfograb_set:nn}, but calling the  commands \tsobj[code,sep=or]{\ProvidesExplPackage,\ProvidesExplClass,\ProvidesExplFile} 
-right after, with the information just set. It assumes the following properties to be present: \tsobj[key]{name,date,version,description}.  This doesn't follow \tsobj[pkg]{expl3} convention, since \tsobj[pkg]{expl3} code régime will starts only after the commands \tsobj[code,sep=or]{\ProvidesExpl...} are called. For Example:
+Same as \tsobj{\pkginfograb_set:nn}, but calling the  commands \tsobj[code,sep=or]{\ProvidesExplPackage,\ProvidesExplClass,\ProvidesExplFile} (see \citeaspkg*[The l3bootstrap module]{expl3})
+right after, with the information just set. It assumes the following properties to be present: \tsobj[key]{name,date,version,description}.  Note that, upon calling one of the  \tsobj[code,sep=or]{\ProvidesExpl*} commands, the \citeaspkg{expl3} code régime  will be en force. That also implies, under normal circunstances (package file being loaded), the \tsobj[marg]{keyval-list} will be processed under usual document code régime. For Example:
 \end{codedescribe}
 
  
@@ -125,58 +148,91 @@ right after, with the information just set. It assumes the following properties 
 \tscode*[pkginfograb]{demoA}[2]
 This will be equivalent to call \tsverb[code]{\ProvidesExplPackage {newpackage} {2026/01/03} {1.0a} {some~ lazy~ pack} } after \tsobj{\pkginfograb_set:nn}. 
 \begin{tsremark}
-  \tsobj[pkg]{expl3} code régime will be en force after them.
+  \citeaspkg{expl3} code régime will be en force after them.
 \end{tsremark}
-\begin{codedescribe}{\pkginfograb_req_version:nnn}
+
+
+
+\begin{codedescribe}[code,new=2026/12/06]{\pkginfograbProvidesExplFileIn,\pkginfograbExplFileOut}
+\begin{codesyntax}%
+\tsmacro{\pkginfograbProvidesExplFileIn}{pack-name,keyval-list}
+\tsmacro{\pkginfograbExplFileOut}{}
+\end{codesyntax}
+One has to keep in mind, when using \tsobj[code]{\ProvidesExplFile}, that it doesn't save the code régime en force before it switches to \citeaspkg{expl3} one. This ísn't an issue if it's always being called in the same context.
+
+\tsobj{\pkginfograbProvidesExplFileIn}, overall, is the same as \tsobj{\pkginfograbProvidesExplFile}, but it saves the current \tsobj[pkg]{expl3} state (if inside, or not, of \tsobj{\ExplSyntaxOn,\ExplSyntaxOff}) to be restored upon calling \tsobj[code,or]{\pkginfograbExplFileOut}. 
+
+A stack is used, so that, it can be nested. If \tsobj[code,or]{\pkginfograbExplFileOut} is called past the stack's end, an error will be raised.
+\begin{tsremark}[\color{red}Warning:]
+  This assumes, there won't be any code régime change other than the one resulting from calling \tsobj{\ProvidesExplFile}, and that \tsobj[code,or]{\pkginfograbExplFileOut} will be called at file's end: after all, this might only be useful, when one doesn't known the calling context.
+\end{tsremark}
+
+
+\end{codedescribe}
+
+
+\section{Version/Date Validation}
+
+\begin{codedescribe}{\pkginfograb_req_version:nnn,\PkgInfoReqVersion}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_req_version:nnn}{your-pack,pack-name,min-version}
+\tsmacro{\PkgInfoReqVersion}{your-pack,pack-name,min-version}
 \end{codesyntax}
 This will verify if \tsobj[marg]{pack-name}'s \tsobj[marg]{version} (as stored with \tsobj{\pkginfograb_set:nn}) is at least \tsobj[marg]{min-version}. It expects \tsobj[marg]{version} in one of three formats \tsobj[keys,sep=or]{[v]digits[letters],[v]digits.digits[letters],[v]digits.digits.digits[letters]} (the \tsobj[key]{[v]}, if present, is ignored).
 \end{codedescribe}
 \begin{tsremark}
   An error will be raised if \tsobj[marg]{pack-name}'s info isn't defined, incorrect version format or \tsobj[marg]{min-version} isn't satisfied, in which case the error will note that \tsobj{your-pack} needs version \tsobj[marg]{min-version} of \tsobj[marg]{pack-name}.
 \end{tsremark}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoReqVersion} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
-\begin{codedescribe}{\pkginfograb_req_date:nnn}
+\begin{codedescribe}{\pkginfograb_req_date:nnn,\PkgInfoReqDate}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_req_date:nnn}{your-pack,pack-name,min-date}
+\tsmacro{\PkgInfoReqDate}{your-pack,pack-name,min-date}
 \end{codesyntax}
 This will verify if \tsobj[marg]{pack-name}'s \tsobj[marg]{date} (as stored with \tsobj{\pkginfograb_set:nn}) is at least \tsobj[marg]{min-date}. It expects \tsobj[marg]{date} in one of three formats \tsobj[keys,sep=or]{YYYY/MM/DD,YYYY-MM-DD,YYYY.MM.DD} .
 \end{codedescribe}
 \begin{tsremark}
   An error will be raised if \tsobj[marg]{pack-name}'s info isn't defined, incorrect version format or \tsobj[marg]{min-version} isn't satisfied, in which case the error will note that \tsobj{your-pack} needs version \tsobj[marg]{min-date} of \tsobj[marg]{pack-name}.
 \end{tsremark}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoReqDate} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
 
-\begin{codedescribe}{\pkginfograb_set_aliases:}
-\begin{codesyntax}%
-\tsmacro{\pkginfograb_set_aliases:}{}
-\end{codesyntax}
-This will set \LaTeXe\  aliases for the \tsobj[pkg]{expl3} commands in this package. Note that none of the commands in \ref{2e-cmds} are defined by default, except \tsobj{\PkgInfoSetAliases} which is an alias for this command.
-\end{codedescribe}
+\section{Accessing the Information}
 
-
-
-\begin{codedescribe}[code,EXP]{\pkginfograb_get:nn}
+\begin{codedescribe}[code,EXP]{\pkginfograb_get:nn,\PkgInfo}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_get:nn}{pack-name,key}
+\tsmacro{\PkgInfo}{pack-name,key}
 \end{codesyntax}
 This will retrieve \tsobj[marg]{key}'s value. If \tsobj[marg,sep=or]{pack-name,key} doesn't exist, this will expands to nothing.
 \end{codedescribe}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfo} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
-\begin{codedescribe}{\pkginfograb_get:nnN}
+\begin{codedescribe}{\pkginfograb_get:nnN,\PkgInfoGet}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_get:nnN}{pack-name,key,tl-var}
+\tsmacro{\PkgInfoGet}{pack-name,key,tl-var}
 \end{codesyntax}
 This will store \tsobj[marg]{key}'s value at \tsobj[marg]{tl-var}. If \tsobj[marg,sep=or]{pack-name,key} doesn't exist, \tsobj[marg]{tl-var} will be cleared.
 \end{codedescribe}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoGet} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
 
 
 
-\begin{codedescribe}{\pkginfograb_description:n}
+\begin{codedescribe}{\pkginfograb_description:n,\PkgInfoDescription}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_description:n}{pack-name}
+\tsmacro{\PkgInfoDescription}{pack-name}
 \end{codesyntax}
 This will typeset a small paragraph (for data validation) with following \tsobj[marg]{pack-name}'s info: \tsobj[meta]{name,version,date,description}
 \end{codedescribe}
@@ -189,22 +245,38 @@ For example:
 
 \tsdemo[pkginfograb]{demoD}
 
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoDescription} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
-\begin{codedescribe}[code,EXP,new=2025/11/01]{\pkginfograb_if_set_p:n,\pkginfograb_if_set:nTF}
+\section{Testing}
+
+\begin{codedescribe}[code,EXP,new=2025/11/01]{\pkginfograb_if_set_p:n,\pkginfograb_if_set:nTF,\PkgInfoIfSet}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_if_set_p:n}{pack-name}
 \tsmacro{\pkginfograb_if_set:nTF}{pack-name,if-true,if-false}
+\tsmacro{\PkgInfoIfSet}{pack-name,if-true,if-false}
 \end{codesyntax}
 This will test if the given \tsobj[marg]{pack-name} was set with \tsobj{\pkginfograb_set:nn} and \tsobj[marg,sep=or]{if-true,if-false} will be properly executed.
 \end{codedescribe}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoIfSet} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
 
 
-\begin{codedescribe}[code,new=2025/11/01]{\pkginfograb_map_inline:n}
+\section{Mapping Over}
+
+\begin{codedescribe}[code,new=2025/11/01]{\pkginfograb_map_inline:n,\PkgInfoMapOver}
 \begin{codesyntax}%
 \tsmacro{\pkginfograb_map_inline:n}{inline-code}
+\tsmacro{\PkgInfoMapOver}{inline-code}
 \end{codesyntax}
 \tsobj[marg]{inline-code} will receive (as \tsobj[arg]{\#1}) the name of each package set with \tsobj{\pkginfograb_set:nn} in the order they were set.
 \end{codedescribe}
+\begin{tsremark}[\color{red}Attention:]
+  \raggedright\tsobj{\PkgInfoMapOver} is available (defined) only after calling \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases}.
+\end{tsremark}
+
 
 
 \begin{codestore}[demoD]
@@ -219,117 +291,7 @@ This will test if the given \tsobj[marg]{pack-name} was set with \tsobj{\pkginfo
 \tsdemo[pkginfograb]{demoD}[2]
 
 
-\section{LaTeX2e Commands' Aliases}\label{2e-cmds}
-All commands below are aliases to their \tsobj[pkg]{expl3} counterparts. Aside from \tsobj{\PkgInfoSetAliases} all other \LaTeX2e\ aliases aren't defined by default. Call either \tsobj[code,sep=or]{\pkginfograb_set_aliases:,\PkgInfoSetAliases} before using them.
-
-\begin{codedescribe}{\PkgInfoSet}
-\begin{codesyntax}%
-\tsmacro{PkgInfoSet}{pack-name,keyval-list}
-\end{codesyntax}
-This will create a property list associated with \tsobj[marg]{pack-name}. \tsobj[marg]{keyval-list} might contain any set of keys, though, the functions below expect at least \tsobj[meta]{version} (for version checking) and \tsobj[meta]{name,version,date,description} (for \tsobj{\PkgInfoDescription}).
-\end{codedescribe}
-\begin{tsremark}
-  An error will be raised if calling it twice for the same \tsobj[marg]{pack-name}.
-\end{tsremark}
-For Example:
-\begin{codestore}[demoB]
-\PkgInfoSet {pkginfograb}
-  { 
-    name         = {pkginfograb} ,
-    prefix       = {pkginfograb} ,
-    date         = {2026/01/03},
-    version      = {1.2a} ,
-    description  = {Collecting~ package's~ info~ in~ a~ regular~ way}
-  }
-\end{codestore}
-
-\tscode*[pkginfograb]{demoB}
-
-\begin{codedescribe}{\PkgInfoReqVersion}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoReqVersion}{your-pack,pack-name,min-version}
-\end{codesyntax}
-This will verify if \tsobj[marg]{pack-name}'s \tsobj[marg]{version} (as stored with \tsobj{\PkgInfoSet}) is at least \tsobj[marg]{min-version}. It expects \tsobj[marg]{version} in one of three formats \tsobj[keys,sep=or]{[v]digits[letters],[v]digits.digits[letters],[v]digits.digits.digits[letters]} (the \tsobj[key]{[v]}, if present, is ignored).
-\end{codedescribe}
-\begin{tsremark}
-  An error will be raised if \tsobj[marg]{pack-name}'s info isn't defined, incorrect version format or \tsobj[marg]{min-version} isn't satisfied, in which case the error will note that \tsobj{your-pack} needs version \tsobj[marg]{min-version} of \tsobj[marg]{pack-name}.
-\end{tsremark}
-
-
-\begin{codedescribe}{\PkgInfoReqDate}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoReqDate}{your-pack,pack-name,min-date}
-\end{codesyntax}
-This will verify if \tsobj[marg]{pack-name}'s \tsobj[marg]{date} (as stored with \tsobj{\PkgInfoSet}) is at least \tsobj[marg]{min-date}. It expects \tsobj[marg]{date} in one of three formats \tsobj[keys,sep=or]{YYYY/MM/DD,YYYY-MM-DD,YYYY.MM.DD} .
-\end{codedescribe}
-\begin{tsremark}
-  An error will be raised if \tsobj[marg]{pack-name}'s info isn't defined, incorrect version format or \tsobj[marg]{min-version} isn't satisfied, in which case the error will note that \tsobj{your-pack} needs version \tsobj[marg]{min-date} of \tsobj[marg]{pack-name}.
-\end{tsremark}
-
-\begin{codedescribe}{\PkgInfoSetAliases}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoSetAliases}{}
-\end{codesyntax}
-This will set \LaTeXe\  aliases for the \tsobj[pkg]{expl3} in this package. Note that none of the commands in \ref{2e-cmds} are defined by default, except  this.
-\end{codedescribe}
-
-\begin{codedescribe}[code,EXP]{\PkgInfo}
-\begin{codesyntax}%
-\tsmacro{\PkgInfo}{pack-name,key}
-\end{codesyntax}
-This will retrieve \tsobj[marg]{key}'s value. If \tsobj[marg,sep=or]{pack-name,key} doesn't exist, this will expands to nothing.
-\end{codedescribe}
-
-\begin{codedescribe}{\PkgInfoGet}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoGet}{pack-name,key,macro}
-\end{codesyntax}
-This will store \tsobj[marg]{key}'s value in \tsobj[marg]{macro}. If \tsobj[marg,sep=or]{pack-name,key} doesn't exist, \tsobj[marg]{macro} will be cleared.
-\end{codedescribe}
-
-
-\begin{codedescribe}{\PkgInfoDescription}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoDescription}{pack-name}
-\end{codesyntax}
-This will typeset a small paragraph (for data validation) with following \tsobj[marg]{pack-name}'s info: \tsobj[meta]{name,version,date,description}
-\end{codedescribe}
-For example:
-\begin{codestore}[demoC]
-\PkgInfoDescription{pkginfograb}
-\end{codestore}
-
-\tsdemo[pkginfograb]{demoC}
-
-
-
-\begin{codedescribe}[code,new=2025/11/01]{\PkgInfoIfSet}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoIfSet}{pack-name,if-true,if-false}
-\end{codesyntax}
-This will test if the given \tsobj[marg]{pack-name} was set with \tsobj{\PkgInfoSet} and \tsobj[marg,sep=or]{if-true,if-false} will be properly executed.
-\end{codedescribe}
-
-
-\begin{codedescribe}[code,new=2025/11/01]{\PkgInfoMapOver}
-\begin{codesyntax}%
-\tsmacro{\PkgInfoMapOver}{inline-code}
-\end{codesyntax}
-\tsobj[marg]{inline-code} will receive (as \tsobj[arg]{\#1}) the name of each package set with \tsobj{\PkgInfoSet} in the order they were set.
-\end{codedescribe}
-
-
-\begin{codestore}[demoE]
-\PkgInfoMapOver
-  {
-   \PkgInfoDescription{#1}
-  }
-\end{codestore}
-
-\tsdemo[pkginfograb]{demoE}
-
-
 %% if needed
-%\printbibliography
+\printbibliography
 
 \end{document} 
